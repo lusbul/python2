@@ -49,18 +49,33 @@ async function busy(btn,f){
  try{await f();}catch(e){say('#import-status',msg(e));}finally{btn.disabled=false;btn.textContent=text;}
 }
 async function localFiles(files){
- const problems=[];let ok=0;
- for(const file of [...files]){
+ const problems=[],added=[];
+ for(const file of files){
   try{
-   if(file.size>MAX_PY_BYTES)throw Error(`«${file.name}» завеликий для імпорту.`);
-   const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   if(!/\.py$/i.test(file.name))throw Error(`«${file.name}» має бути файлом із розширенням .py.`);
+   if(file.size>MAX_PY_BYTES)throw Error(`«${file.name}» завеликий: максимум 256 КБ.`);
+   let content;
+   try{content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+   catch{throw Error(`Не вдалося прочитати «${file.name}». Збережіть його як текст UTF-8 і спробуйте ще раз.`);}
    if(content.includes('\u0000'))throw Error(`«${file.name}» не є текстовим файлом Python.`);
-   addImported({filename:file.name,code:content});ok++;
+   if(!content.trim())throw Error(`«${file.name}» порожній.`);
+   const first=programBox.children.length===1?programBox.firstElementChild:null;
+   const blank=first&&Object.values(rowValues(first)).every(v=>!v.trim());
+   addImported({filename:file.name,code:content});
+   if(blank){first.remove();renumber();}
+   added.push(file.name);
   }catch(e){problems.push(msg(e));}
  }
- say('#import-status',[`Додано файлів: ${ok}.`,...problems].join(' '));
+ const summary=added.length?`Додано до списку програм (${added.length}): ${added.join(', ')}.`:'Не вдалося додати файли.';
+ say('#pyfiles-status',[summary,...problems].join(' '));
 }
-$('#pyfiles').addEventListener('change',async e=>{await localFiles(e.target.files);e.target.value='';});
+$('#pyfiles').addEventListener('change',async e=>{
+ const input=e.currentTarget, files=Array.from(input.files||[]);
+ if(!files.length)return;
+ input.disabled=true;
+ say('#pyfiles-status','Читаю файли…');
+ try{await localFiles(files);}finally{input.value='';input.disabled=false;}
+});
 $('#fetch-code').addEventListener('click',e=>busy(e.currentTarget,async()=>{const file=await fetchPy($('#fileurl').value.trim());addImported(file);$('#fileurl').value='';say('#import-status',`Додано «${file.filename}».`);}));
 $('#scan-repo').addEventListener('click',e=>busy(e.currentTarget,async()=>{
  const box=$('#repo-results');box.hidden=true;box.replaceChildren();
@@ -150,9 +165,9 @@ function apply(data){
  for(const k of fields){const v=data.fields[k];if(typeof v==='string')f(k).value=k==='language'?'Python 3':v;}
  programBox.replaceChildren();
  for(const p of data.programs.slice(0,maxPrograms))addProgram(p);
- if(!programBox.children.length)addProgram({filename:'program_1.py'});
+ if(!programBox.children.length)addProgram();
  cover=null;demoArtwork=false;clearReview();$('#remove-cover').hidden=true;
- say('#import-status','');say('#export-status','');step(0);dirty=false;
+ say('#import-status','');say('#pyfiles-status','');say('#export-status','');step(0);dirty=false;
 }
 $('#save').addEventListener('click',()=>{
  try{localStorage.setItem(cacheKey,JSON.stringify(getCurrent()));say('#draft-status','Чернетку збережено в цьому браузері. Власне фото не зберігається.');dirty=false;}
