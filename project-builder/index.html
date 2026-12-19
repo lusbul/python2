@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, дослідження, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css"><script type="module" src="builder.mjs"></script></head>
+<body><a class="skip" href="#workspace">До конструктора</a>
+<header class="top"><div class="wrap top-inner"><a href="../">‹ Python 2</a><span>Майстерня учнівських робіт</span><a href="https://lusbul.github.io/pythonstart/">Python Start ↗</a></div></header>
+<main class="wrap"><section class="hero"><div><p class="eyebrow">Код · дослідження · публікація</p><h1>Конструктор<br>Python-проєктів</h1><p class="intro">Зберіть програми, коротко поясніть, що дослідили, і перетворіть свою роботу на сайт. Готовий ZIP завантажите у власний репозиторій.</p><div class="actions"><a class="button primary" href="#workspace">Почати свій проєкт ↓</a><button type="button" id="demo">Заповнити приклад</button></div><p class="muted fine">Без входу в GitHub. Конструктор не публікує роботу і не надсилає код.</p></div><img class="hero-art" src="hero.webp" width="750" height="500" alt="Черепашка прокладає геометричний маршрут між картками програми"></section>
+<section id="workspace" aria-label="Конструктор">
+ <div class="station"><nav id="steps" aria-label="Етапи конструктора">
+  <button type="button" data-step="0" aria-current="step"><span>01</span> Паспорт</button><button type="button" data-step="1"><span>02</span> Дослідження</button><button type="button" data-step="2"><span>03</span> Програми</button><button type="button" data-step="3"><span>04</span> Сайт і ZIP</button>
+ </nav><div class="draft actions"><button type="button" id="save">Зберегти чернетку</button><button type="button" id="restore">Відновити</button><span id="draft-status" role="status" class="muted fine"></span></div></div>
+ <form id="project-form" novalidate>
+  <section class="card step" data-panel="0"><p class="eyebrow">Крок 1 із 4</p><h2 tabindex="-1">Паспорт проєкту</h2><p class="muted">Достатньо одного-двох речень у кожному описі. Для публікації використайте ім’я або псевдонім, без адреси, телефону чи інших особистих даних.</p>
+   <div class="grid two">
+    <label>Ім’я або псевдонім *<input name="author" required maxlength="80" placeholder="Наприклад, Марта або M-Draw" autocomplete="off"></label>
+    <label>Назва проєкту *<input name="title" required maxlength="120" placeholder="Наприклад, «Геометрія сніжинок»"></label>
+    <label>Тема *<input name="theme" required maxlength="140" placeholder="Наприклад, симетрія в орнаментах"></label>
+    <label>Мова програмування<select name="language"><option>Python 3</option><option>Python 3 · Turtle</option></select></label>
+    <label>Бібліотеки<input name="libraries" maxlength="160" placeholder="Наприклад, turtle, math, random"></label>
+    <label>Де запускали?<input name="environment" maxlength="140" list="environments" placeholder="Виберіть або впишіть середовище"></label>
+   </div>
+   <datalist id="environments"><option value="Thonny"><option value="Visual Studio Code"><option value="IDLE"><option value="PyCharm"><option value="ЄPython"><option value="Python у терміналі"><option value="Редактор у браузері"></datalist>
+   <label>Короткий технічний опис<textarea rows="3" maxlength="640" name="description" placeholder="Що робить програма? Що можна змінити або налаштувати?"></textarea></label>
+   <div class="page-nav"><button type="button" class="primary" data-next>Далі: дослідження →</button></div>
+  </section>
+  <section class="card step" data-panel="1" hidden><p class="eyebrow">Крок 2 із 4</p><h2 tabindex="-1">Моє міні-дослідження</h2><p class="muted">Змініть один параметр, порівняйте результати й запишіть, що це пояснює.</p>
+   <div class="grid two"><label>Мета *<textarea rows="3" required name="goal" maxlength="450" placeholder="Хочу перевірити, як…"></textarea></label><label>Завдання<textarea rows="3" name="objective" maxlength="850" placeholder="Що потрібно зробити для досягнення мети?"></textarea></label></div>
+   <div class="actions hints" aria-label="Підказки до завдань">
+    <button type="button" data-hint="Ознайомитися з можливостями бібліотеки й обрати потрібні команди.">+ Дослідити бібліотеку</button>
+    <button type="button" data-hint="Знайти й перевірити джерела з теми проєкту.">+ Перевірити джерела</button>
+    <button type="button" data-hint="Порівняти результати двох запусків зі зміною одного параметра.">+ Порівняти запуски</button>
+   </div><p id="hint-status" class="muted fine" role="status"></p>
+   <label>Мінімум теорії<textarea rows="3" name="theory" maxlength="1200" placeholder="Яке поняття або інструмент потрібно знати, щоб зрозуміти роботу?"></textarea></label>
+   <label>Хід досліду<textarea rows="3" name="method" maxlength="1250" placeholder="Що змінили? Що залишили незмінним? Де запускали й що порівнювали?"></textarea></label>
+   <fieldset><legend>Два пробні запуски</legend><div class="grid two"><label>Умова 1<input name="test1" maxlength="160" placeholder="Наприклад, кут повороту 60°"></label><label>Що вийшло?<input name="out1" maxlength="240" placeholder="Коротко, з числом або спостереженням"></label><label>Умова 2<input name="test2" maxlength="160" placeholder="Наприклад, кут повороту 90°"></label><label>Що вийшло?<input name="out2" maxlength="240" placeholder="Чим відрізняється?"></label></div></fieldset>
+   <div class="grid two"><label>Результат<textarea rows="3" name="result" maxlength="1000" placeholder="Що вдалося виміряти, намалювати або перевірити?"></textarea></label><label>Висновок<textarea rows="3" name="conclusion" maxlength="850" placeholder="Що зрозуміли? Що перевірили б наступного разу?"></textarea></label></div>
+   <label>Джерела: по одному посиланню в рядку<textarea rows="3" name="sources" maxlength="4000" placeholder="Офіційна документація Python | https://docs.python.org/3/"></textarea></label>
+   <div class="page-nav"><button type="button" data-prev>← Паспорт</button><button type="button" class="primary" data-next>Далі: програми →</button></div>
+  </section>
+  <section class="card step" data-panel="2" hidden><p class="eyebrow">Крок 3 із 4</p><h2 tabindex="-1">Програми та код</h2><p class="muted">Додайте файли .py, вставте код або імпортуйте його з публічного GitHub. Приватні файли додайте з комп’ютера. Нічого не запускається автоматично.</p>
+   <div class="drop-zone"><label for="pyfiles">Завантажити один або кілька файлів .py</label><input id="pyfiles" type="file" accept=".py,text/x-python" multiple></div>
+   <div class="grid two">
+    <div class="importer"><label for="fileurl">Посилання на файл .py у GitHub</label><input type="url" id="fileurl" maxlength="600" placeholder="https://github.com/…/blob/…/program.py"><button type="button" id="fetch-code">Імпортувати файл</button></div>
+    <div class="importer"><label for="repourl">Посилання на публічний репозиторій</label><input type="url" id="repourl" maxlength="350" placeholder="https://github.com/учень/проєкт"><button type="button" id="scan-repo">Показати файли .py</button></div>
+   </div>
+   <div id="repo-results" class="repo-results" hidden></div>
+   <p id="import-status" role="status" class="muted"></p>
+   <div class="actions"><button type="button" id="add-program">+ Додати програму вручну</button></div>
+   <div id="programs" aria-label="Додані програми"></div>
+   <template id="program-template"><section class="program"><div class="between"><h3></h3><button type="button" data-remove class="danger">Видалити</button></div>
+    <div class="grid two"><label>Назва для сторінки<input data-field="label" maxlength="120" placeholder="Наприклад, «Сніжинка із шістьма променями»"></label><label>Ім’я файла<input data-field="filename" maxlength="90" placeholder="snowflake.py"></label></div>
+    <label>Що перевірити в цій програмі?<input data-field="notes" maxlength="300" placeholder="Наприклад, змінити кількість променів"></label>
+    <label>Посилання на код (за бажанням)<input data-field="url" type="url" maxlength="600" placeholder="Публічний файл на GitHub"></label>
+    <label class="code-label">Код Python<textarea data-field="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="120000"></textarea></label>
+    <p class="muted fine">Можна додати лише посилання без коду. На сторінці з’явиться кнопка переходу, але запуск у браузері буде недоступний.</p></section></template>
+   <div class="page-nav"><button type="button" data-prev>← Дослідження</button><button type="button" class="primary" data-next>Далі: сайт і ZIP →</button></div>
+  </section>
+  <section class="card step" data-panel="3" hidden><p class="eyebrow">Крок 4 із 4</p><h2 tabindex="-1">Сайт і ZIP</h2><p class="muted">Перегляньте обкладинку, потім зберіть ZIP. У ньому будуть сторінка, код, редактор і покрокова інструкція публікації.</p>
+   <div class="cover-grid">
+    <div><label>Палітра<select name="palette"><option value="mint">М’ятна</option><option value="blue">Блакитна</option><option value="berry">Ягідна</option></select></label>
+    <label>Власне зображення (необов’язково)<input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp"></label>
+    <label>Короткий опис зображення<input name="coverAlt" maxlength="160" placeholder="Що зображено?"></label>
+    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button>
+    <p class="muted fine">Без фото конструктор створить обкладинку за назвою й темою. Можна завантажити ілюстрацію, згенеровану окремо.</p></div>
+    <img id="cover-preview" alt="Попередній перегляд обкладинки" width="600" height="400">
+   </div>
+   <details class="help"><summary>Як опублікувати на GitHub Pages</summary><ol><li>Розпакуйте ZIP. На GitHub відкрийте власний репозиторій або створіть новий.</li><li>Завантажте в корінь вміст архіву, не сам ZIP. Файл <code>index.html</code> має лежати в корені. Не перезаписуйте головну сторінку іншого проєкту.</li><li>У <strong>Settings → Pages</strong> виберіть <strong>Deploy from a branch</strong>, гілку з файлами (зазвичай <strong>main</strong>) і <strong>/(root)</strong>.</li><li>Дочекайтеся адреси сайту в Settings → Pages і відкрийте її.</li></ol><p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Офіційна довідка GitHub ↗</a></p></details>
+   <p class="notice">У публічному репозиторії код бачать інші. Перед публікацією вилучіть паролі, токени, адреси та особисті дані. Перевіряйте лише власний код або код, якому довіряєте.</p>
+   <div class="actions final-actions"><button type="button" id="preview">Переглянути сторінку</button><button type="button" id="download-zip" class="primary">Завантажити ZIP ↓</button></div>
+   <p id="export-status" role="status" class="muted"></p>
+   <section id="preview-area" hidden aria-label="Перегляд готової сторінки"><p class="fine muted">Перегляд оформлення. Редактор запускає код на опублікованій сторінці; для першого запуску потрібен інтернет.</p><iframe title="Попередній перегляд сайту учнівського проєкту" id="page-preview" sandbox="" loading="lazy"></iframe></section>
+   <div class="page-nav"><button type="button" data-prev>← Програми</button></div>
+  </section>
+  <p id="form-status" class="notice" role="alert" hidden></p>
+ </form>
+</section></main>
+<footer><div class="wrap between"><span>Майстерня Python · учнівський проєкт від задуму до сайту</span><a href="#workspace">До конструктора ↑</a></div></footer>
+</body></html>
