@@ -1,11 +1,11 @@
 import {zipFiles,normalizePyName,fetchPy,listRepoPy,MAX_PY_BYTES} from './io.mjs';
-import {buildProject,makeCover} from './export.mjs?v=portfolio';
+import {buildProject,makeCover} from './export.mjs?v=review';
 const $=s=>document.querySelector(s);
 const form=$('#project-form'), programBox=$('#programs'), start=$('#workspace'), cacheKey='python-project-builder-v1';
 const fields=['author','title','theme','language','libraries','environment','description','goal','theory','sources','palette','coverAlt'];
 const filesForRuntime=['runtime/editor.mjs','runtime/engine.js','runtime/turtle.py'];
 const maxPrograms=12;
-let active=0,cover=null,coverURL='',exporting=false,dirty=false;
+let active=0,cover=null,coverURL='',exporting=false,dirty=false,review=null,reviewEpoch=0,demoArtwork=false;
 const say=(sel,text='')=>$(sel).textContent=text;
 function error(text=''){
  const msg=$('#form-status');msg.hidden=!text;msg.textContent=text;
@@ -16,7 +16,7 @@ function step(i,scroll=true){
  for(const e of document.querySelectorAll('[data-panel]'))e.hidden=+e.dataset.panel!==i;
  for(const b of document.querySelectorAll('[data-step]')){if(+b.dataset.step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
  if(scroll){start.scrollIntoView({block:'start'});document.querySelector(`[data-panel="${i}"] h2`).focus({preventScroll:true});}
- if(i===3)paintCover();
+ if(i===3){if(review&&!matches(review))clearReview();paintCover();}
 }
 const f=name=>form.elements.namedItem(name);
 function values(){return Object.fromEntries(fields.map(k=>[k,f(k).value.trim()]));}
@@ -121,10 +121,11 @@ function project(){
 async function paintCover(){
  const img=$('#cover-preview');
  if(coverURL){URL.revokeObjectURL(coverURL);coverURL='';}
- if(cover)coverURL=URL.createObjectURL(new Blob([cover.bytes],{type:'image/png'}));
+ if(!cover&&demoArtwork){img.src='demo/cover.webp';return;}
+ if(cover)coverURL=URL.createObjectURL(new Blob([cover.bytes],{type:'image/'+cover.ext}));
  else{
    try{const svg=makeCover({...values(),title:values().title||'Ваш Python-проєкт',theme:values().theme||'Мої програми'});coverURL=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}
-   catch{img.src='portfolio-hero.svg';return;}
+   catch{img.src='constructor-cover.webp';return;}
  }
  img.src=coverURL;
 }
@@ -138,10 +139,10 @@ $('#cover-file').addEventListener('change',async e=>{
   canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height);bmp.close();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw Error('Не вдалося прочитати зображення.');
-  cover={ext:'png',bytes:new Uint8Array(await blob.arrayBuffer())};$('#remove-cover').hidden=false;dirty=true;paintCover();say('#export-status','Власну обкладинку додано.');
+  cover={ext:'png',bytes:new Uint8Array(await blob.arrayBuffer())};clearReview();$('#remove-cover').hidden=false;dirty=true;paintCover();say('#export-status','Власну обкладинку додано.');
  }catch(e){say('#export-status',msg(e));}finally{e.target.value='';}
 });
-$('#remove-cover').addEventListener('click',()=>{cover=null;$('#remove-cover').hidden=true;paintCover();say('#export-status','Автоматичну обкладинку відновлено.');});
+$('#remove-cover').addEventListener('click',()=>{cover=null;demoArtwork=false;clearReview();$('#remove-cover').hidden=true;paintCover();say('#export-status','Автоматичну обкладинку відновлено.');});
 f('palette').addEventListener('change',paintCover);
 function getCurrent(){return {version:1,fields:values(),programs:rows()};}
 function apply(data){
@@ -150,8 +151,7 @@ function apply(data){
  programBox.replaceChildren();
  for(const p of data.programs.slice(0,maxPrograms))addProgram(p);
  if(!programBox.children.length)addProgram({filename:'program_1.py'});
- cover=null;$('#remove-cover').hidden=true;
- $('#preview-area').hidden=true;
+ cover=null;demoArtwork=false;clearReview();$('#remove-cover').hidden=true;
  say('#import-status','');say('#export-status','');step(0);dirty=false;
 }
 $('#save').addEventListener('click',()=>{
@@ -208,49 +208,73 @@ function loadCatDemo(){
 });
  say('#draft-status','Приклад «Python котики» завантажено. Його можна змінювати.');
 }
-$('#demo').addEventListener('click',()=>{
- if(dirty&&!confirm('Замінити поточні поля навчальним прикладом?'))return;
- loadCatDemo();
-});
-async function preview(entries){
- const {renderPreview}=await import('./live-preview.mjs');
- const src=await renderPreview(entries);
- $('#page-preview').srcdoc=src;
- $('#preview-area').hidden=false;
- $('#preview-area').scrollIntoView({block:'start'});
- say('#export-status','Робочий перегляд відкрито. Оберіть програму в редакторі. Приклади з Tkinter і Pygame запускайте на комп’ютері.');
+function clearReview(){
+ ++reviewEpoch;
+ review=null;$('#zip-actions').hidden=true;$('#preview-area').hidden=true;
+ if($('#page-preview').hasAttribute('srcdoc'))$('#page-preview').removeAttribute('srcdoc');
 }
-async function exportNow({download}){
- const p=project();if(!p)return;
+function snapshot(){return {data:JSON.stringify(getCurrent()),cover,demoArtwork};}
+function matches(s){return s.cover===cover&&s.demoArtwork===demoArtwork&&s.data===JSON.stringify(getCurrent());}
+async function renderReview(){
  if(exporting)return;
+ clearReview();
+ const p=project();if(!p)return;
+ const current=snapshot(), epoch=reviewEpoch;
+ exporting=true;$('#preview').disabled=true;
+ try{
+   say('#export-status','Готую сторінку…');
+   if(!p.cover&&demoArtwork){
+     const image=await fetch(new URL('demo/cover.webp',import.meta.url),{credentials:'omit'});
+     if(!image.ok)throw Error('Не вдалося відкрити обкладинку. Спробуйте ще раз.');
+     p.cover={ext:'webp',bytes:new Uint8Array(await image.arrayBuffer())};
+   }
+   const entries=buildProject(p);
+   const {renderPreview}=await import('./live-preview.mjs');
+   const src=await renderPreview(entries);
+   if(epoch!==reviewEpoch||!matches(current))return;
+   review={...current,entries};
+   $('#page-preview').srcdoc=src;
+   $('#preview-area').hidden=false;
+   $('#zip-actions').hidden=false;
+   say('#export-status','');
+   $('#preview-area').scrollIntoView({block:'start'});
+ }catch(e){say('#export-status',msg(e));}
+ finally{exporting=false;$('#preview').disabled=false;}
+}
+async function downloadReviewed(){
+ if(exporting)return;
+ const checked=review;
+ if(!checked||!matches(checked)){clearReview();say('#export-status','Сторінка змінилася. Перегляньте її ще раз.');return;}
  exporting=true;$('#download-zip').disabled=true;$('#preview').disabled=true;
  try{
-   const entries=buildProject(p);
-   if(!download){say('#export-status','Готую перегляд із редактором…');await preview(entries);return;}
-   say('#export-status','Пакую сторінку, код і редактор…');
-   await Promise.all(filesForRuntime.map(async file=>{
+   const entries=new Map(checked.entries);
+   const files=await Promise.all(filesForRuntime.map(async file=>{
     const r=await fetch(new URL(file,import.meta.url),{credentials:'omit'});
     if(!r.ok)throw Error('Не вдалося завантажити редактор. Спробуйте ще раз.');
-    entries.set(file,new Uint8Array(await r.arrayBuffer()));
+    return [file,new Uint8Array(await r.arrayBuffer())];
    }));
+   if(review!==checked||!matches(checked))return;
+   for(const [file,data] of files)entries.set(file,data);
    const archive=zipFiles(entries), a=document.createElement('a');
    const url=URL.createObjectURL(archive);a.href=url;a.download='python-project-pages.zip';
    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-   say('#export-status',`ZIP підготовлено: ${entries.size} файлів. Розпакуйте його перед завантаженням на GitHub.`);
+   say('#export-status','ZIP готовий.');
+   $('#download-zip').textContent='Завантажити ZIP ще раз';
  }catch(e){say('#export-status',msg(e));}
  finally{exporting=false;$('#download-zip').disabled=false;$('#preview').disabled=false;}
 }
-$('#preview').addEventListener('click',()=>exportNow({download:false}));
-$('#download-zip').addEventListener('click',()=>exportNow({download:true}));
+$('#preview').addEventListener('click',()=>{ $('#download-zip').textContent='Підтвердити й завантажити ZIP'; renderReview(); });
+$('#download-zip').addEventListener('click',downloadReviewed);
 for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>step(+b.dataset.step));
 for(const b of document.querySelectorAll('[data-next]'))b.addEventListener('click',()=>step(Math.min(3,active+1)));
 for(const b of document.querySelectorAll('[data-prev]'))b.addEventListener('click',()=>step(Math.max(0,active-1)));
-form.addEventListener('input',()=>{dirty=true;error();});
+form.addEventListener('input',()=>{dirty=true;error();if(review||exporting){clearReview();say('#export-status','');}});
 form.addEventListener('submit',e=>e.preventDefault());
 addProgram();
 
 if(['python-kotyky-cats','python-kotyky'].includes(new URLSearchParams(location.search).get('demo'))){
  loadCatDemo();
+ demoArtwork=true;
  step(3,false);
- exportNow({download:false});
+ renderReview();
 }

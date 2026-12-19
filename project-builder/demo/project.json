@@ -1,0 +1,37 @@
+{
+  "title": "Python котики",
+  "programs": [
+    {
+      "filename": "_01_ascii_cat.py",
+      "label": "Котик із символів · ASCII",
+      "notes": "Без бібліотек. Змініть вираз мордочки, замінивши символи в одному рядку.",
+      "code": "print(r\" /\\_/\\ \")\nprint(r\"( o.o )\")\nprint(r\" > ^ < \")\n",
+      "hasCode": true,
+      "url": ""
+    },
+    {
+      "filename": "_02_turtle_cat.py",
+      "label": "Намалюй котика · Turtle",
+      "notes": "Працює в редакторі сайту. Змініть колір контуру або розмір вушок.",
+      "code": "import turtle as t\n\nt.bgcolor(\"ivory\")\nt.color(\"purple\")\nt.pensize(3)\nt.speed(0)\n\ndef move(x, y):\n    t.penup()\n    t.goto(x, y)\n    t.pendown()\n\n# Голова\nmove(0, -62)\nt.setheading(0)\nt.circle(55)\n\n# Трикутні вушка\nfor x in (-33, 33):\n    move(x - 16, 31)\n    t.goto(x, 73)\n    t.goto(x + 16, 39)\n\n# Вуса\nfor side in (-1, 1):\n    for y in (-14, -23, -32):\n        move(side * 22, y)\n        t.goto(side * 72, y + 4)\n\n# Очі, носик і ротик\nfor x in (-18, 18):\n    move(x, 3)\n    t.dot(9)\nmove(0, -12)\nt.dot(8, \"salmon\")\nt.goto(0, -22)\nt.goto(-9, -27)\nmove(0, -22)\nt.goto(9, -27)\nt.hideturtle()\nt.done()\n",
+      "hasCode": true,
+      "url": ""
+    },
+    {
+      "filename": "_03_tkinter_cat.py",
+      "label": "Нагодуй котика · Tkinter",
+      "notes": "Код можна редагувати й завантажувати тут. Для запуску відкрийте .py у Python на комп’ютері з Tkinter.",
+      "code": "import tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Нагодуй котика\")\nroot.geometry(\"340x240\")\nroot.configure(bg=\"#fff8e8\")\nfish_count = 0\n\ncat = tk.Label(root, text=\"🐈\", font=(\"Segoe UI Emoji\", 44), bg=\"#fff8e8\")\ncat.pack(pady=12)\nscore = tk.Label(root, text=\"Рибок: 0\", font=(\"Arial\", 16), bg=\"#fff8e8\")\nscore.pack()\n\ndef feed():\n    global fish_count\n    fish_count += 1\n    score.config(text=f\"Рибок: {fish_count}\")\n\ntk.Button(root, text=\"Дати рибку\", command=feed, padx=12).pack(pady=15)\nroot.mainloop()\n",
+      "hasCode": true,
+      "url": ""
+    },
+    {
+      "filename": "_04_pygame_cat.py",
+      "label": "Злови рибку · Pygame",
+      "notes": "Код можна редагувати й завантажувати тут. На комп’ютері встановіть Pygame: python -m pip install pygame. Керуйте котиком стрілками.",
+      "code": "import pygame\n\npygame.init()\nscreen = pygame.display.set_mode((480, 300))\npygame.display.set_caption(\"Злови рибку\")\nclock = pygame.time.Clock()\nfont = pygame.font.Font(None, 30)\ncat = pygame.Rect(65, 156, 42, 32)\nfish = pygame.Rect(365, 148, 16, 22)\nscore = 0\nrunning = True\n\nwhile running:\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            running = False\n    keys = pygame.key.get_pressed()\n    cat.x += 4 * (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT])\n    cat.y += 4 * (keys[pygame.K_DOWN] - keys[pygame.K_UP])\n    cat.clamp_ip(pygame.Rect(0, 34, 480, 266))\n\n    if cat.colliderect(fish):\n        score += 1\n        fish.x = 65 if fish.x > 240 else 365\n        fish.y = 80 if fish.y > 120 else 180\n\n    screen.fill(\"#d9f5db\")\n    x, y = cat.center\n    for dx in (-13, 13):\n        pygame.draw.polygon(screen, \"white\",\n                            [(x + dx - 8, y - 7), (x + dx, y - 25), (x + dx + 8, y - 7)])\n    pygame.draw.ellipse(screen, \"white\", cat)\n    pygame.draw.ellipse(screen, \"white\", cat)\n    for dx in (-7, 7):\n        pygame.draw.circle(screen, \"#223344\", (x + dx, y - 3), 2)\n    pygame.draw.circle(screen, \"#e78494\", (x, y + 3), 3)\n    cx, cy = fish.center\n    pygame.draw.ellipse(screen, \"#246caa\", fish)\n    pygame.draw.polygon(screen, \"#246caa\", [(cx + 4, cy), (cx + 15, cy - 7), (cx + 15, cy + 7)])\n    pygame.draw.circle(screen, \"white\", (cx - 4, cy - 2), 2)\n    screen.blit(font.render(f\"Fish: {score}\", True, \"#234234\"), (12, 10))\n    pygame.display.flip()\n    clock.tick(60)\n\npygame.quit()\n",
+      "hasCode": true,
+      "url": ""
+    }
+  ]
+}

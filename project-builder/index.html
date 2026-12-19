@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=portfolio"><script type="module" src="builder.mjs?v=python-kotyky-cats"></script></head>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=review"><script type="module" src="builder.mjs?v=review"></script></head>
 <body><a class="skip" href="#workspace">До конструктора</a>
 <header class="top"><div class="wrap top-inner"><a href="../">‹ Python 2</a><span>Майстерня учнівських робіт</span><a href="https://lusbul.github.io/pythonstart/">Python Start ↗</a></div></header>
-<main class="wrap"><section class="hero"><div><p class="eyebrow">Код · портфоліо · публікація</p><h1>Конструктор<br>Python-проєктів</h1><p class="intro">Зберіть кілька програм однієї тематики, додайте короткий опис і перетворіть свою роботу на сайт. Готовий ZIP завантажите у власний репозиторій.</p><div class="actions"><a class="button primary" href="#workspace">Почати свій проєкт ↓</a><button type="button" id="demo">Приклад «Python котики»</button></div><p class="muted fine">Без входу в GitHub. Конструктор не публікує роботу і не надсилає код.</p></div><img class="hero-art" src="portfolio-hero.svg" width="750" height="500" alt="Файли Python з репозиторію GitHub перетворюються на одну вебсторінку з редактором коду"></section>
+<main class="wrap"><section class="hero"><div><p class="eyebrow">Код · портфоліо · публікація</p><h1>Конструктор<br>Python-проєктів</h1><p class="intro">Зберіть кілька програм однієї тематики й перетворіть їх на вебсторінку з редактором коду.</p><div class="actions"><a class="button primary" href="#workspace">Почати свій проєкт ↓</a><a class="button" href="demo/">Готовий приклад</a></div><p class="muted fine">Без входу в GitHub. Публікуєте тільки ви.</p></div><img class="hero-art" src="constructor-cover.webp" width="900" height="600" alt="Файли Python з репозиторію GitHub перетворюються на одну вебсторінку з редактором коду"></section>
 <section id="workspace" aria-label="Конструктор">
  <div class="station"><nav id="steps" aria-label="Етапи конструктора">
-  <button type="button" data-step="0" aria-current="step"><span>01</span> Паспорт</button><button type="button" data-step="1"><span>02</span> Теорія і джерела</button><button type="button" data-step="2"><span>03</span> Програми</button><button type="button" data-step="3"><span>04</span> Сайт і ZIP</button>
+  <button type="button" data-step="0" aria-current="step"><span>01</span> Паспорт</button><button type="button" data-step="1"><span>02</span> Теорія і джерела</button><button type="button" data-step="2"><span>03</span> Програми</button><button type="button" data-step="3"><span>04</span> Перегляд</button>
  </nav><div class="draft actions"><button type="button" id="save">Зберегти чернетку</button><button type="button" id="restore">Відновити</button><span id="draft-status" role="status" class="muted fine"></span></div></div>
  <form id="project-form" novalidate>
   <section class="card step" data-panel="0"><p class="eyebrow">Крок 1 із 4</p><h2 tabindex="-1">Паспорт проєкту</h2><p class="muted">Достатньо одного-двох речень у кожному описі. Для публікації використайте ім’я або псевдонім, без адреси, телефону чи інших особистих даних.</p>
@@ -23,7 +23,7 @@
    <div class="page-nav"><button type="button" class="primary" data-next>Далі: теорія і джерела →</button></div>
   </section>
   <section class="card step" data-panel="1" hidden><p class="eyebrow">Крок 2 із 4</p><h2 tabindex="-1">Теорія і джерела</h2><p class="muted">Коротко поясніть, що об’єднує програми. Можна додати ключове поняття, посилання на документацію або матеріал про тему. Цей крок необов’язковий.</p>
-   <label>Мінімум теорії<textarea rows="4" name="theory" maxlength="1200" placeholder="Що корисно знати, перш ніж запускати ці програми?"></textarea></label>
+   <label>Теорія коротко<textarea rows="4" name="theory" maxlength="1200" placeholder="Що корисно знати, перш ніж запускати ці програми?"></textarea></label>
    <label>Джерела: по одному посиланню в рядку<textarea rows="3" name="sources" maxlength="4000" placeholder="Офіційна документація Python | https://docs.python.org/3/"></textarea></label>
    <div class="page-nav"><button type="button" data-prev>← Паспорт</button><button type="button" class="primary" data-next>Далі: програми →</button></div>
   </section>
@@ -43,22 +43,27 @@
     <label>Посилання на код (за бажанням)<input data-field="url" type="url" maxlength="600" placeholder="Публічний файл на GitHub"></label>
     <label class="code-label">Код Python<textarea data-field="code" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="120000"></textarea></label>
     <p class="muted fine">Можна додати лише посилання без коду. На сторінці з’явиться кнопка переходу, але запуск у браузері буде недоступний.</p></section></template>
-   <div class="page-nav"><button type="button" data-prev>← Теорія і джерела</button><button type="button" class="primary" data-next>Далі: сайт і ZIP →</button></div>
+   <div class="page-nav"><button type="button" data-prev>← Теорія і джерела</button><button type="button" class="primary" data-next>Далі: перегляд →</button></div>
   </section>
-  <section class="card step" data-panel="3" hidden><p class="eyebrow">Крок 4 із 4</p><h2 tabindex="-1">Сайт і ZIP</h2><p class="muted">Спочатку відкрийте попередній перегляд, перемкніть програми та перевірте редактор. Потім завантажте ZIP зі сторінкою, кодом та інструкцією для GitHub Pages.</p>
+  <section class="card step" data-panel="3" hidden><p class="eyebrow">Крок 4 із 4</p><h2 tabindex="-1">Перегляд сторінки</h2>
+   <details class="help" id="cover-settings"><summary>Налаштувати обкладинку</summary>
    <div class="cover-grid">
     <div><label>Палітра<select name="palette"><option value="mint">М’ятна</option><option value="blue">Блакитна</option><option value="berry">Ягідна</option></select></label>
-    <label>Власне зображення (необов’язково)<input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp"></label>
+    <label>Власне зображення<input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp"></label>
     <label>Короткий опис зображення<input name="coverAlt" maxlength="160" placeholder="Що зображено?"></label>
-    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button>
-    <p class="muted fine">Без фото конструктор створить обкладинку за назвою й темою. Можна завантажити ілюстрацію, згенеровану окремо.</p></div>
+    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button></div>
     <img id="cover-preview" alt="Попередній перегляд обкладинки" width="600" height="400">
-   </div>
-   <details class="help"><summary>Як опублікувати на GitHub Pages</summary><ol><li>Розпакуйте ZIP. На GitHub відкрийте власний репозиторій або створіть новий.</li><li>Завантажте в корінь вміст архіву, не сам ZIP. Файл <code>index.html</code> має лежати в корені. Не перезаписуйте головну сторінку іншого проєкту.</li><li>У <strong>Settings → Pages</strong> виберіть <strong>Deploy from a branch</strong>, гілку з файлами (зазвичай <strong>main</strong>) і <strong>/(root)</strong>.</li><li>Дочекайтеся адреси сайту в Settings → Pages і відкрийте її.</li></ol><p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Офіційна довідка GitHub ↗</a></p></details>
-   <p class="notice">У публічному репозиторії код бачать інші. Перед публікацією вилучіть паролі, токени, адреси та особисті дані. Перевіряйте лише власний код або код, якому довіряєте.</p>
-   <div class="actions final-actions"><button type="button" id="preview">Переглянути сторінку</button><button type="button" id="download-zip" class="primary">Завантажити ZIP ↓</button></div>
+   </div></details>
+   <div class="actions final-actions"><button type="button" class="primary" id="preview">Переглянути сторінку</button></div>
    <p id="export-status" role="status" class="muted"></p>
-   <section id="preview-area" hidden aria-label="Перегляд готової сторінки"><p class="fine muted">Це робочий перегляд: виберіть програму та натисніть «Запустити». Потрібен інтернет. Редагування в перегляді не змінює файли, додані до конструктора; змінений код можна завантажити як .py.</p><iframe title="Попередній перегляд сайту учнівського проєкту" id="page-preview" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe></section>
+   <section id="preview-area" hidden aria-label="Перегляд готової сторінки">
+    <iframe title="Попередній перегляд сайту учнівського проєкту" id="page-preview" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
+   </section>
+   <div id="zip-actions" hidden>
+    <p>Підтвердьте сторінку й завантажте ZIP. Розпакуйте його та додайте файли у свій репозиторій GitHub.</p>
+    <button type="button" id="download-zip" class="primary">Підтвердити й завантажити ZIP</button>
+    <details class="help"><summary>Як опублікувати на GitHub Pages</summary><p>У ZIP потрапляє код, доданий у кроці «Програми».</p><ol><li>Завантажте в корінь власного репозиторію вміст архіву, не сам ZIP.</li><li>У <strong>Settings → Pages</strong> виберіть <strong>Deploy from a branch</strong>, гілку з файлами (зазвичай <strong>main</strong>) і <strong>/(root)</strong>.</li><li>Відкрийте адресу, яка з’явиться в Settings → Pages.</li></ol><p>Перед публікацією перевірте, що в коді немає особистих даних і паролів.</p></details>
+   </div>
    <div class="page-nav"><button type="button" data-prev>← Програми</button></div>
   </section>
   <p id="form-status" class="notice" role="alert" hidden></p>
