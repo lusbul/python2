@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title">
+<title id="title">Репозиторій GitHub із чотирма файлами Python перетворюється на вебсторінку</title>
+<defs>
+ <linearGradient id="background" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7fcff"/><stop offset="1" stop-color="#e5f4ee"/></linearGradient>
+ <linearGradient id="banner" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d2ebff"/><stop offset="1" stop-color="#a6e3d2"/></linearGradient>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#adcbcd"/></pattern>
+ <filter id="shadow" x="-20%" y="-25%" width="145%" height="165%"><feDropShadow dx="0" dy="13" stdDeviation="18" flood-color="#1c456a" flood-opacity=".14"/></filter>
+ <g id="document"><path d="M1 2h20l9 9v26H1z" fill="#e0f5ef" stroke="#339580" stroke-width="2" stroke-linejoin="round"/><path d="M21 2v10h9 M9 21h12m-12 7h12" fill="none" stroke="#339580" stroke-width="2" stroke-linecap="round"/></g>
+</defs>
+<rect width="960" height="640" rx="34" fill="url(#background)"/>
+<rect x="19" y="19" width="922" height="602" rx="28" fill="url(#dots)" opacity=".52"/>
+<path d="M16 113q65 0 82-78m737 553q13-46 108-64" stroke="#77c6b7" stroke-width="3" stroke-dasharray="6 8" fill="none"/>
+<!-- Repository window -->
+<rect x="42" y="121" width="365" height="390" rx="22" fill="#fff" stroke="#b6ccd8" stroke-width="2" filter="url(#shadow)"/>
+<path d="M64 121h321a22 22 0 0 1 22 22v49H42v-49a22 22 0 0 1 22-22" fill="#152844"/>
+<g fill="#9fd8d3"><circle cx="66" cy="156" r="5"/><circle cx="84" cy="156" r="5"/><circle cx="102" cy="156" r="5"/></g>
+<text x="125" y="165" fill="#fff" font-family="system-ui,sans-serif" font-weight="750" font-size="28">GitHub</text>
+<rect x="318" y="144" width="69" height="24" rx="12" fill="#294666"/><path d="M337 156h29" stroke="#9fd8d3" stroke-width="3" stroke-linecap="round"/>
+<g fill="#f0f6fb"><rect x="60" y="209" width="329" height="59" rx="11"/><rect x="60" y="279" width="329" height="59" rx="11"/><rect x="60" y="349" width="329" height="59" rx="11"/><rect x="60" y="419" width="329" height="59" rx="11"/></g>
+<use href="#document" x="75" y="220"/><use href="#document" x="75" y="290"/><use href="#document" x="75" y="360"/><use href="#document" x="75" y="430"/>
+<g fill="#203353" font-family="ui-monospace,monospace" font-size="24" font-weight="700">
+ <text x="123" y="246">app.py</text><text x="123" y="316">chart.py</text><text x="123" y="386">game.py</text><text x="123" y="456">utils.py</text>
+</g>
+<g stroke="#b2c9da" stroke-width="4" stroke-linecap="round"><path d="M294 236h68m-50 10h50m-68 60h68m-48 10h48m-68 60h68m-46 10h46m-68 60h68m-53 10h53"/></g>
+<!-- Transformation arrow -->
+<circle cx="480" cy="319" r="53" fill="#d2eee8"/>
+<path d="M445 319h65m-21-21 23 21-23 21" stroke="#087a6e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<!-- Resulting website -->
+<rect x="551" y="80" width="367" height="473" rx="22" fill="#fff" stroke="#b6ccd8" stroke-width="2" filter="url(#shadow)"/>
+<path d="M574 80h321a23 23 0 0 1 23 23v49H551v-49a23 23 0 0 1 23-23" fill="#193858"/>
+<g fill="#9fd8d3"><circle cx="576" cy="115" r="5"/><circle cx="594" cy="115" r="5"/><circle cx="612" cy="115" r="5"/></g>
+<text x="635" y="124" fill="#fff" font-family="system-ui,sans-serif" font-weight="750" font-size="26">Вебсторінка</text>
+<rect x="570" y="168" width="329" height="135" rx="13" fill="url(#banner)"/>
+<path d="M589 191h123m-123 22h82m-82 25h102m-102 21h70" stroke="#21567a" stroke-width="7" opacity=".83" stroke-linecap="round"/>
+<path d="m738 266 18-49 28 19 25-48 27 58 42-21" fill="none" stroke="#087a6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#fff" stroke="#087a6e" stroke-width="3"><circle cx="756" cy="217" r="5"/><circle cx="809" cy="188" r="5"/><circle cx="878" cy="225" r="5"/></g>
+<rect x="570" y="319" width="329" height="176" rx="14" fill="#172842"/>
+<g stroke-linecap="round" stroke-width="7"><path d="M590 350h71m-52 58h134m-105 44h53" stroke="#88e1c9"/><path d="M590 376h126m-90 58h57m-73 38h100" stroke="#a8c8fd"/><path d="M678 350h39m18 26h51m-26 32h29m-78 44h62" stroke="#ffe0a4"/></g>
+<circle cx="857" cy="356" r="22" fill="#1c967f"/><path d="m852 345 16 11-16 11z" fill="white"/>
+<path d="M578 522h116m22 0h88m19 0h68" stroke="#c0d2e1" stroke-width="7" stroke-linecap="round"/>
+<circle cx="466" cy="457" r="5" fill="#ffbe75"/><circle cx="483" cy="192" r="7" fill="#72babb"/><path d="M75 552v22m-11-11h22m794-517v23m-11-11h22" stroke="#329f91" stroke-width="3" stroke-linecap="round"/>
+</svg>

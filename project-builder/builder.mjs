@@ -1,8 +1,8 @@
 import {zipFiles,normalizePyName,fetchPy,listRepoPy,MAX_PY_BYTES} from './io.mjs';
-import {buildProject,makeCover} from './export.mjs';
+import {buildProject,makeCover} from './export.mjs?v=portfolio';
 const $=s=>document.querySelector(s);
 const form=$('#project-form'), programBox=$('#programs'), start=$('#workspace'), cacheKey='python-project-builder-v1';
-const fields=['author','title','theme','language','libraries','environment','description','goal','objective','theory','method','test1','out1','test2','out2','result','conclusion','sources','palette','coverAlt'];
+const fields=['author','title','theme','language','libraries','environment','description','goal','theory','sources','palette','coverAlt'];
 const filesForRuntime=['runtime/editor.mjs','runtime/engine.js','runtime/turtle.py'];
 const maxPrograms=12;
 let active=0,cover=null,coverURL='',exporting=false,dirty=false;
@@ -93,8 +93,8 @@ function sourceList(v){
 }
 function project(){
  const v=values();
- for(const k of ['author','title','theme','goal']){
-   if(!v[k])return flag(k==='goal'?1:0,'Заповніть поле, позначене зірочкою.',f(k));
+ for(const k of ['author','title','theme']){
+   if(!v[k])return flag(0,'Заповніть поле, позначене зірочкою.',f(k));
  }
  let sources;
  try{sources=sourceList(v.sources);}catch(e){return flag(1,msg(e),f('sources'));}
@@ -116,17 +116,15 @@ function project(){
    parsed.push({filename,label:r.label.trim()||filename,notes:r.notes.trim(),code,url});
  }
  if(!parsed.length)return flag(2,'Додайте щонайменше одну програму або публічне посилання на код.',$('#add-program'));
- const tests=[1,2].filter(i=>v['test'+i]||v['out'+i]).map(i=>`Запуск ${i}: ${v['test'+i]||'умову не вказано'}. Результат: ${v['out'+i]||'не записано'}.`).join('\n');
- const descriptions=[v.result,tests].filter(Boolean).join('\n\n');
- return {...v,sources,programs:parsed,result:descriptions,...(cover?{cover}: {})};
+ return {...v,sources,programs:parsed,...(cover?{cover}: {})};
 }
 async function paintCover(){
  const img=$('#cover-preview');
  if(coverURL){URL.revokeObjectURL(coverURL);coverURL='';}
  if(cover)coverURL=URL.createObjectURL(new Blob([cover.bytes],{type:'image/png'}));
  else{
-   try{const svg=makeCover({...values(),title:values().title||'Ваш Python-проєкт',theme:values().theme||'Дослідження і код'});coverURL=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}
-   catch{img.src='hero.webp';return;}
+   try{const svg=makeCover({...values(),title:values().title||'Ваш Python-проєкт',theme:values().theme||'Мої програми'});coverURL=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}
+   catch{img.src='portfolio-hero.svg';return;}
  }
  img.src=coverURL;
 }
@@ -148,7 +146,7 @@ f('palette').addEventListener('change',paintCover);
 function getCurrent(){return {version:1,fields:values(),programs:rows()};}
 function apply(data){
  if(data.version!==1||!data.fields||!Array.isArray(data.programs))throw Error('Невідомий формат чернетки.');
- for(const k of fields){const v=data.fields[k];if(typeof v==='string')f(k).value=v;}
+ for(const k of fields){const v=data.fields[k];if(typeof v==='string')f(k).value=k==='language'?'Python 3':v;}
  programBox.replaceChildren();
  for(const p of data.programs.slice(0,maxPrograms))addProgram(p);
  if(!programBox.children.length)addProgram({filename:'program_1.py'});
@@ -166,28 +164,19 @@ $('#restore').addEventListener('click',()=>{
 });
 $('#demo').addEventListener('click',()=>{
  if(dirty&&!confirm('Замінити поточні поля навчальним прикладом?'))return;
- apply({version:1,fields:{author:'Команда Turtle',title:'Сніжинки з різною кількістю променів',theme:'Геометрична симетрія',language:'Python 3 · Turtle',libraries:'turtle',environment:'Thonny та браузер',description:'Дві короткі програми малюють візерунки. Можна змінювати число променів.',goal:'Перевірити, як кількість променів впливає на кут повороту.',objective:'1. Побудувати два візерунки.\n2. Змінити лише кількість променів.\n3. Порівняти форму.',theory:'Щоб рівномірно розмістити n променів, після кожного променя повертаємо на 360° / n.',method:'Запустити обидва файли. Залишити довжину променя 96 кроків. Порівняти кут і зображення.',test1:'6 променів',out1:'Кут 60°, шість рівних секторів',test2:'8 променів',out2:'Кут 45°, вісім рівних секторів',result:'Більше променів дає менший проміжок між ними.',conclusion:'Кількість променів змінює кут повороту, але повний оберт лишається 360°.',sources:'Документація Turtle | https://docs.python.org/3/library/turtle.html',palette:'mint',coverAlt:'Стилізована обкладинка про геометрію сніжинок'},programs:[
+ apply({version:1,fields:{author:'Команда Turtle',title:'Геометрія сніжинок',theme:'Орнаменти й симетрія',language:'Python 3',libraries:'turtle, math',environment:'Thonny та браузер',description:'Два малюнки Turtle та калькулятор кута повороту з бібліотекою math.',goal:'Зібрати геометричні програми в одну добірку.',theory:'Щоб рівномірно розмістити n променів, після кожного променя повертаємо на 360° / n.',sources:'Документація Turtle | https://docs.python.org/3/library/turtle.html\nДокументація math | https://docs.python.org/3/library/math.html',palette:'mint',coverAlt:'Стилізована обкладинка про геометрію сніжинок'},programs:[
  {filename:'snowflake.py',label:'Шість променів',notes:'Змініть число променів і передбачте кут повороту.',code:'import turtle as t\n\nt.bgcolor("ivory")\nt.color("teal")\nt.pensize(3)\nfor _ in range(6):\n    t.forward(96)\n    t.backward(96)\n    t.right(360 / 6)\nt.hideturtle()\nt.done()\n'},
+ {filename:'rotation.py',label:'Калькулятор кута',notes:'Введіть кількість променів у блоці «Вхідні дані».',code:'from math import tau, degrees\n\nn = int(input("Скільки променів? "))\nprint(f"Кут повороту: {degrees(tau / n):g}°")\n'},
  {filename:'eight_rays.py',label:'Вісім променів',code:'from turtle import *\n\ncolor("purple")\nfor _ in range(8):\n    forward(96)\n    backward(96)\n    right(45)\nhideturtle()\ndone()\n'}
  ]});say('#draft-status','Приклад завантажено. Його можна змінювати.');
 });
-function textOf(v){return typeof v==='string'?v:new TextDecoder().decode(v);}
-function asData(bytes,mime){
- const arr=typeof bytes==='string'?new TextEncoder().encode(bytes):bytes;
- let bin='';for(let i=0;i<arr.length;i+=32768)bin+=String.fromCharCode(...arr.subarray(i,i+32768));
- return `data:${mime};base64,${btoa(bin)}`;
-}
-function preview(p,entries){
- let src=textOf(entries.get('index.html'));
- const css=[...entries].filter(([k])=>k.endsWith('.css')).map(([,v])=>textOf(v)).join('\n');
- const coverFile=[...entries].find(([k])=>/(?:^|\/)cover\.(?:svg|png|webp|jpe?g)$/.test(k));
- if(coverFile){
-  const [name,bytes]=coverFile;
-  const mime=name.endsWith('.svg')?'image/svg+xml':name.endsWith('.png')?'image/png':name.endsWith('.webp')?'image/webp':'image/jpeg';
-  src=src.replaceAll(name,asData(bytes,mime));
- }
- src=src.replace('</head>',`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>${css}</style></head>`);
- $('#page-preview').srcdoc=src;$('#preview-area').hidden=false;say('#export-status','Попередній перегляд відкрито.');
+async function preview(entries){
+ const {renderPreview}=await import('./live-preview.mjs');
+ const src=await renderPreview(entries);
+ $('#page-preview').srcdoc=src;
+ $('#preview-area').hidden=false;
+ $('#preview-area').scrollIntoView({block:'start'});
+ say('#export-status','Робочий перегляд відкрито. Оберіть програму й запустіть її в редакторі.');
 }
 async function exportNow({download}){
  const p=project();if(!p)return;
@@ -195,7 +184,7 @@ async function exportNow({download}){
  exporting=true;$('#download-zip').disabled=true;$('#preview').disabled=true;
  try{
    const entries=buildProject(p);
-   if(!download){preview(p,entries);return;}
+   if(!download){say('#export-status','Готую перегляд із редактором…');await preview(entries);return;}
    say('#export-status','Пакую сторінку, код і редактор…');
    await Promise.all(filesForRuntime.map(async file=>{
     const r=await fetch(new URL(file,import.meta.url),{credentials:'omit'});
@@ -214,13 +203,6 @@ $('#download-zip').addEventListener('click',()=>exportNow({download:true}));
 for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>step(+b.dataset.step));
 for(const b of document.querySelectorAll('[data-next]'))b.addEventListener('click',()=>step(Math.min(3,active+1)));
 for(const b of document.querySelectorAll('[data-prev]'))b.addEventListener('click',()=>step(Math.max(0,active-1)));
-for(const b of document.querySelectorAll('[data-hint]'))b.addEventListener('click',()=>{
- const field=f('objective'), tip=b.dataset.hint;
- if(field.value.includes(tip)){say('#hint-status','Ця підказка вже додана.');return;}
- const next=field.value.trim()+(field.value.trim()?'\n':'')+tip;
- if(next.length>field.maxLength){say('#hint-status','Скоротіть текст завдань, щоб додати ще одну підказку.');return;}
- field.value=next;dirty=true;say('#hint-status','Додано. Можна перефразувати своїми словами.');
-});
 form.addEventListener('input',()=>{dirty=true;error();});
 form.addEventListener('submit',e=>e.preventDefault());
 addProgram();
