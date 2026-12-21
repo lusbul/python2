@@ -8,3 +8,5 @@
 #zip-actions .help{margin-bottom:0}
 #cover-settings{margin-bottom:1rem}
 .hero-art{border-radius:1.1rem}
+
+.upload-cover{padding:1rem;border-radius:1rem;background:#eef8f5;border:1px solid #c5e5dc;margin:.9rem 0 1.2rem}.upload-cover h3{margin:.1rem 0 .4rem}.upload-cover input[type=file]{width:100%;min-height:44px;padding:.3rem;font-size:.9rem}.upload-cover input::file-selector-button{cursor:pointer;padding:.48rem .62rem;border:1px solid #9cbfb7;border-radius:.45rem;background:#fff;color:#075c51;font-weight:750;font-family:inherit;margin-right:.55rem}.upload-cover #cover-status:empty{display:none}.upload-cover #cover-preview{height:auto;max-height:230px;object-fit:contain}.upload-cover .help{margin-bottom:0}

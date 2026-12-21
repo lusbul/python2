@@ -50,60 +50,114 @@ h1,h2,h3{line-height:1.16;letter-spacing:-.028em;margin:0 0 .6rem;overflow-wrap:
 @media(max-width:690px){.hero{grid-template-columns:minmax(0,1fr);margin-top:1rem}.hero img{max-height:295px}.wrap{width:calc(100% - 24px)}.pick-row select{flex:1}.facts{gap:.35rem}.nav{gap:.7rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media print{body{background:white}.site-head,.site-foot,.btn,button,#runner,.pick-row,.sr-hint,.skip{display:none!important}.wrap{width:100%}.paper{box-shadow:none;border:1px solid #999;margin:.5rem 0;break-inside:avoid}.hero{grid-template-columns:1fr;margin:.6rem 0}.hero img{display:none}.facts{gap:.3rem}.facts div{background:white;border:1px solid #bbb}}
+body{background:radial-gradient(ellipse at 100% 2%,var(--wash) 0,transparent 43rem),#f5f8fc}
+.hero{position:relative;overflow:hidden;margin-top:1.55rem;padding:clamp(1.05rem,4vw,2.7rem);border-radius:1.45rem;border:1px solid #223b58;background:radial-gradient(circle at 92% 5%,#2e5275,transparent 60%),#101e35;color:#fff;box-shadow:0 20px 42px #10254234}.hero>div{min-width:0}.hero p,.hero .kicker{color:#e1ecf8}.hero .kicker{color:#a7e5df}.hero .badge{background:#ffffff17;color:#fff;border:1px solid #ffffff2b}.hero img{background:#182a43;border-color:#ffffff32;box-shadow:0 9px 26px #0005}.hero .btn.primary{background:#f3fbff;color:#112a42;border-color:white}.hero .author{color:#abd5dc}.hero a:focus-visible{outline-color:white}
+.passport{border-top:5px solid var(--b);background:linear-gradient(180deg,var(--wash) 0,#fff 8.6rem);padding-top:1.25rem}.passport-head,.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem}.stamp{flex:none;min-width:3rem;padding:.38rem .56rem;text-align:center;border:2px solid var(--b);border-radius:.55rem;color:var(--b);font:750 .76rem/1.2 ui-monospace,monospace;transform:rotate(4deg)}.passport .facts{gap:.65rem}.passport .facts div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--b)}
+.program-list{display:grid;gap:.8rem}.program-card{background:#fbfdff;border:1px solid var(--line);border-radius:.85rem;padding:.85rem 1rem;min-width:0}.program-card:last-child{padding-bottom:.85rem}.program-title{display:flex;gap:.75rem;align-items:flex-start}.file-icon{flex:none;background:var(--wash);color:var(--b);width:2.45rem;height:2.45rem;display:grid;place-items:center;border-radius:.55rem;font:800 .82rem/1 ui-monospace,monospace}.program-title h3{margin-top:.08rem;margin-bottom:.12rem}.program-title p{margin:0}.program-card .row{margin-top:.7rem}.program-card .badge{font-family:ui-monospace,monospace}
+.code-window{width:min(860px,calc(100% - 26px));max-height:calc(100dvh - 24px);border:1px solid var(--line);padding:0;border-radius:1.12rem;color:#14233c;background:#fff;box-shadow:0 14px 70px #0a182686;overscroll-behavior:contain}.code-window::backdrop{background:#091c38bc}body:has(.code-window[open]){overflow:hidden}.code-window header{display:flex;position:sticky;top:0;z-index:1;justify-content:space-between;gap:.7rem;padding:.7rem .9rem;background:#132943;color:#fff;align-items:center}.code-window h2{font-size:clamp(1rem,4vw,1.42rem);margin:0}.code-window header button{flex-shrink:0}.window-body{padding:.9rem}.readonly-code{white-space:pre;overflow:auto;max-height:52vh;padding:1rem;background:#112239;color:#eef7ff;border-radius:.7rem;font:.93rem/1.55 ui-monospace,monospace;tab-size:4}.readonly-code code{font:inherit}
+.rating-paper{background:linear-gradient(115deg,#fff,var(--wash))}.stars{display:flex;flex-wrap:wrap;gap:.35rem}.stars button{background:#fff;color:#795602;border-color:#d4c49c;font-size:1.65rem;line-height:1;min-width:2.75rem;padding:.22rem .45rem}.stars button[aria-pressed=true]{outline:2px solid #785b0a;outline-offset:1px}.rating-summary{font-weight:750}
+@media(max-width:470px){.hero{margin-top:.75rem}.program-card .row .btn{flex:1 1 100%}.facts{grid-template-columns:1fr}.code-window{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}.window-body{padding:.62rem}}
+@media print{.hero{background:white;border:0;color:#111;box-shadow:none;padding:0}.hero p,.hero .kicker,.hero .author{color:#222}.hero .badge{color:#222}.rating-paper,.code-window{display:none!important}}
+
 `;
-const RUNTIME=`
+const RUNTIME=String.raw`
 const $=s=>document.querySelector(s);
-const selector=$('#program-picker'), slot=$('#runner'), info=$('#selected-program'), status=$('#editor-status');
-let dispose=null, current=0, parsed=null, runner=null, ticket=0;
+const dlg=$('#code-window'), slot=$('#runner'), heading=$('#window-title'), info=$('#window-note'), status=$('#editor-status');
+let dispose=null, runner=null, dataPromise=null, rev=0;
+function clearEditor(){
+ ++rev;
+ if(typeof dispose==='function')dispose();
+ dispose=null;
+ slot?.replaceChildren();
+}
+function data(){
+ if(!dataPromise)dataPromise=(async()=>{
+  const res=await fetch('./project.json',{credentials:'same-origin'});
+  if(!res.ok)throw Error();
+  const p=await res.json();
+  if(!Array.isArray(p.programs))throw Error();
+  return p.programs;
+ })().catch(e=>{dataPromise=null;throw e;});
+ return dataPromise;
+}
 function make(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
-function display(index){
- const items=parsed?.programs;if(!items?.length)return;
- current=index;const p=items[index];if(!p)return;
- const rev=++ticket;
- if(typeof dispose==='function')dispose();else if(dispose&&typeof dispose.destroy==='function')dispose.destroy();
- dispose=null;slot.replaceChildren();info.replaceChildren();
- const title=make('h3',p.label||p.filename);info.append(title);
- if(p.notes){const notes=make('p',p.notes);notes.className='prose';info.append(notes);}
- if(!p.hasCode){status.textContent='До цієї програми додано лише посилання. Відкрийте її у списку файлів нижче.';return;}
- status.textContent='Завантажуємо редактор…';
- const moduleFiles=Object.fromEntries(items.filter(x=>x.hasCode&&x.filename!==p.filename).map(x=>[x.filename,x.code]));
- if(!runner)runner=import('./runtime/editor.mjs').catch(e=>{runner=null;throw e;});
- runner.then(r=>{
-   if(rev!==ticket)return;
-   dispose=r.mountRunner(slot,{code:p.code,filename:p.filename,files:moduleFiles});
-   status.textContent='';
- }).catch(e=>{
-   if(rev!==ticket)return;
-   status.textContent='Редактор не відкрився. Код можна завантажити у списку файлів і запустити у своєму Python.';
-   const box=make('pre',p.code);box.setAttribute('aria-label','Вихідний код');slot.replaceChildren(box);
+async function show(button,view){
+ if(!dlg||!slot)return;
+ clearEditor();
+ const ticket=rev, card=button.closest('.program-card');
+ heading.textContent=card.querySelector('h3').textContent;
+ info.textContent=view==='edit'?'Ваші зміни діють лише в цьому вікні.':'Вихідний код · лише читання';
+ status.textContent='Відкриваємо…';
+ dlg.showModal();
+ try{
+  const items=await data();
+  if(ticket!==rev||!dlg.open)return;
+  const p=items[Number(button.dataset.program)];
+  if(!p?.hasCode)throw Error();
+  if(view==='read'){
+   const pre=make('pre',''),code=make('code',p.code);
+   pre.className='readonly-code';pre.tabIndex=0;pre.setAttribute('aria-label',p.filename);pre.append(code);slot.append(pre);
+  }else{
+   if(!runner)runner=import('./runtime/editor.mjs').catch(e=>{runner=null;throw e;});
+   const module=await runner;
+   if(ticket!==rev||!dlg.open)return;
+   const files=Object.fromEntries(items.filter(x=>x.hasCode&&x.filename!==p.filename).map(x=>[x.filename,x.code]));
+   dispose=module.mountRunner(slot,{code:p.code,filename:p.filename,files});
+   if(p.desktop)info.textContent='Редагувати можна тут. Для запуску цієї програми завантажте .py та відкрийте його в Python на комп’ютері.';
+  }
+  status.textContent='';
+ }catch{
+  if(ticket===rev&&dlg.open)status.textContent='Не вдалося відкрити код. Спробуйте ще раз або завантажте файл .py.';
+ }
+}
+dlg?.addEventListener('close',()=>{if(!dlg.open)clearEditor();});
+$('#close-window')?.addEventListener('click',()=>dlg.close());
+document.querySelectorAll('[data-mode][data-program]').forEach(b=>b.addEventListener('click',()=>show(b,b.dataset.mode)));
+
+const ratings=$('#ratings'), average=$('#rating-average'), feedback=$('#rating-status'), stars=[...document.querySelectorAll('[data-stars]')];
+const RATING_BASE='https://python-project-ratings.lus0561.chatgpt.site';
+if(ratings&&ratings.dataset.project&&globalThis.isSecureContext&&location.protocol==='https:'&&RATING_BASE.startsWith('https://')){
+ const id=ratings.dataset.project;
+ const key='python-project-rating:'+id;
+ const address=RATING_BASE+'/api/ratings/'+id;
+ let vote=null,busy=false,loadRevision=0;
+ let voter;
+ // If browser storage is denied, do not misrepresent a temporary ID as persistent.
+ try{
+  voter=localStorage.getItem(key+':voter');
+  if(!voter){voter=crypto.randomUUID();localStorage.setItem(key+':voter',voter);}
+  vote=Number(localStorage.getItem(key+':stars'))||null;
+ }catch{voter=null;}
+ const paint=()=>stars.forEach(a=>{
+  const value=Number(a.dataset.stars);a.textContent=vote>=value?'★':'☆';a.setAttribute('aria-pressed',String(vote===value));
+  a.disabled=busy||!voter;
+ });
+ const update=v=>{average.textContent=v.count>0?Number(v.average).toLocaleString('uk-UA',{maximumFractionDigits:1})+' / 5  ·  '+v.count+' · кількість оцінок':'Оцінок ще немає';};
+ async function request(args){
+  const r=await fetch(address,{...args,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!r.ok)throw Error();
+  const v=await r.json();
+  if(!Number.isInteger(v.count)||v.count<0||(v.count>0&&(!Number.isFinite(v.average)||v.average<1||v.average>5)))throw Error();
+  return v;
+ }
+ feedback.textContent=voter?'Можна змінити свою оцінку.':'Для оцінювання потрібно дозволити збереження даних у браузері.';
+ paint();
+ const initial=loadRevision;
+ request().then(v=>{if(initial===loadRevision)update(v);}).catch(()=>{if(initial===loadRevision)average.textContent='Не вдалося завантажити оцінки';});
+ for(const a of stars)a.addEventListener('click',async()=>{
+  if(!voter||busy)return;
+  ++loadRevision;busy=true;paint();
+  const value=Number(a.dataset.stars);
+  feedback.textContent='Зберігаємо оцінку…';
+  try{
+   update(await request({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stars:value,voterId:voter})}));
+   vote=value;
+   try{localStorage.setItem(key+':stars',String(vote));}catch{}
+   feedback.textContent='Дякуємо! Ваша оцінка: '+vote+' із 5.';
+  }catch{feedback.textContent='Оцінку не збережено. Спробуйте ще раз.';}
+  finally{busy=false;paint();}
  });
 }
-async function start(){
- if(!selector)return;
- if(location.protocol==='file:'){status.textContent='У локальному перегляді доступні паспорт і файли. Відкрийте сторінку через локальний вебсервер або GitHub Pages для запуску редактора.';return;}
- try{
-   const res=await fetch('./project.json',{credentials:'same-origin'});
-   if(!res.ok)throw new Error('Дані проєкту недоступні');
-   parsed=await res.json();if(!Array.isArray(parsed.programs)||!parsed.programs.length)throw new Error('Немає програм');
-   const first=Math.max(0,parsed.programs.findIndex(p=>p.hasCode));
-   selector.replaceChildren();
-   parsed.programs.forEach((p,i)=>{const o=make('option',(p.label||p.filename)+(p.hasCode?'':' (лише посилання)'));o.value=String(i);selector.append(o);});
-   selector.value=String(first);selector.disabled=false;
-   selector.addEventListener('change',()=>display(Number(selector.value)));
-   for(const button of document.querySelectorAll('[data-open-program]')){
-      const i=Number(button.dataset.openProgram);
-      if(!parsed.programs[i]?.hasCode)continue;
-      button.disabled=false;
-      button.addEventListener('click',()=>{
-          if(Number(selector.value)!==i){selector.value=String(i);display(i);}
-          selector.scrollIntoView({block:'center'});
-          selector.focus({preventScroll:true});
-      });
-   }
-   display(first);
- }catch(e){status.textContent='Дані редактора не завантажилися. Переконайтеся, що project.json і папка runtime є поруч з index.html.';}
-}
-start();
 `;
 function coverFile(project) {
  const v=project.cover;
@@ -143,6 +197,7 @@ export function buildProject(project){
  const a=project??{};
  const title=clean(a.title,180)||'Мій Python-проєкт', author=clean(a.author,180), theme=clean(a.theme,220), lang=clean(a.language,50)||'Python';
  const p=palette(a.palette);
+ const ratingId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(a.ratingId??"")?a.ratingId:"";
  const cover=coverFile({...a,title,theme,language:lang});
  const used=new Set();
  const programs=(Array.isArray(a.programs)?a.programs:[]).slice(0,40).map((v,i)=>{
@@ -151,16 +206,18 @@ export function buildProject(project){
    used.add(filename.toLowerCase());
    const code=typeof v?.code==='string'?v.code.replace(/^\uFEFF/,''):'';
    const url=programHref(v?.url);
-   return {filename,label:clean(v?.label,180)||filename,notes:clean(v?.notes,4000),code,hasCode:code.trim().length>0,url};
+   const desktop=code.split("\n").some(l=>/^\s*(?:from|import)\s+(?:tkinter|pygame)(?:[.\s,]|$)/.test(l));
+   return {filename,desktop,label:clean(v?.label,180)||filename,notes:clean(v?.notes,4000),code,hasCode:code.trim().length>0,url};
  }).filter(x=>x.hasCode||x.url);
  const sources=(Array.isArray(a.sources)?a.sources:[]).slice(0,30).map(x=>({url:href(x?.url),label:clean(x?.label,200)})).filter(x=>x.url);
  const extension=' target="_blank" rel="noopener noreferrer"';
  const facts=[['Мова програмування',lang],['Бібліотеки',a.libraries],['Середовище запуску',a.environment],['Тема',theme]].filter(([,v])=>clean(v));
  const pass='<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+html(v)+'</dd></div>').join('')+'</dl>'+sections([['Мета проєкту',a.goal],['Теорія коротко',a.theory]]);
- const list=programs.map((x,i)=>'<article class="program-card"><h3>'+html(x.label)+'</h3>'+(x.label!==x.filename?'<p class="muted">'+html(x.filename)+'</p>':'')+(x.notes?'<p class="prose">'+html(x.notes)+'</p>':'')+'<div class="row">'+(x.hasCode?'<button class="btn primary" type="button" data-open-program="'+i+'" disabled>Відкрити в редакторі</button><a class="btn" href="programs/'+filenameParam(x.filename)+'" download>Завантажити .py ↓</a>':'<span class="badge">Лише посилання</span>')+(x.url?'<a class="btn" href="'+html(x.url)+'"'+extension+'>Переглянути джерело ↗</a>':'')+'</div></article>').join('');
- const editor=programs.length?'<section class="paper" id="code"><h2>Програми і редактор</h2><p class="sr-hint">Код запускається тільки після Вашої команди. Для першого запуску потрібен інтернет; настільні вікна Tkinter та не всі можливості Turtle доступні в браузері.</p><div class="pick-row"><label for="program-picker">Вибрати програму</label><select disabled id="program-picker"><option>Завантаження…</option></select></div><div id="selected-program"></div><p class="muted" id="editor-status" role="status">Для роботи редактора потрібен JavaScript.</p><div id="runner"></div><h3>Файли та джерела коду</h3>'+list+'</section>':'';
+ const list=programs.map((x,i)=>'<article class="program-card"><div class="program-title"><span class="file-icon" aria-hidden="true">'+(x.hasCode?'.py':'↗')+'</span><div><h3>'+html(x.label)+'</h3>'+(x.label!==x.filename?'<p class="muted">'+html(x.filename)+'</p>':'')+'</div></div>'+(x.notes?'<p class="prose">'+html(x.notes)+'</p>':'')+'<div class="row">'+(x.hasCode?'<button class="btn" type="button" data-mode="read" data-program="'+i+'" aria-haspopup="dialog">Показати код</button><button class="btn primary" type="button" data-mode="edit" data-program="'+i+'" aria-haspopup="dialog">Відкрити в редакторі</button><a class="btn" href="programs/'+filenameParam(x.filename)+'" download>Завантажити .py ↓</a>':'<span class="badge">Лише посилання</span>')+(x.url?'<a class="btn" href="'+html(x.url)+'"'+extension+'>Переглянути джерело ↗</a>':'')+(x.desktop?'<span class="muted">Запуск на комп’ютері</span>':'')+'</div></article>').join('');
+ const editor=programs.length?'<section class="paper" id="code"><div class="section-head"><div><p class="kicker">02 · Майстерня</p><h2>Програми</h2></div><span class="stamp" aria-hidden="true">'+String(programs.length).padStart(2,"0")+' / PY</span></div><p class="muted">Перегляньте код або відкрийте редактор, щоб змінити його та запустити. Код не запускається автоматично.</p><div class="program-list">'+list+'</div></section><dialog class="code-window" id="code-window" aria-labelledby="window-title" aria-describedby="window-note"><header><h2 id="window-title">Код Python</h2><button type="button" id="close-window" autofocus>Закрити ×</button></header><div class="window-body"><p id="window-note" class="muted"></p><p class="muted" role="status" id="editor-status"></p><div id="runner"></div></div></dialog>':'';
+ const ratings=ratingId?'<section class="paper rating-paper" id="ratings" data-project="'+ratingId+'"><p class="kicker">Враження від проєкту</p><h2>Відгуки</h2><p>Як Вам проєкт? Поставте від 1 до 5 зірок.</p><div class="stars" role="group" aria-label="Оцінка від 1 до 5">'+[1,2,3,4,5].map(n=>'<button type="button" data-stars="'+n+'" aria-label="'+n+' із 5" aria-pressed="false" disabled>☆</button>').join('')+'</div><p class="rating-summary" id="rating-average" aria-live="polite"></p><p id="rating-status" class="muted" role="status">Оцінювання доступне після публікації на GitHub Pages.</p></section>':'';
  const refs=sources.length?'<section class="paper" id="sources"><p class="kicker">03 · Матеріали</p><h2>Джерела</h2><ul class="repo-list">'+sources.map(x=>'<li><a href="'+html(x.url)+'"'+extension+'>'+html(x.label||x.url)+' ↗</a></li>').join('')+'</ul></section>':'';
- const index='<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+html(title)+'</title><link rel="stylesheet" href="project.css">'+(editor?'<script type="module" src="project-page.mjs"></script>':'')+'</head><body data-palette="'+p+'"><a class="skip" href="#main">До змісту</a><header class="site-head"><div class="wrap"><span class="brand"><span class="logo" aria-hidden="true">Py</span>Портфоліо учнівських проєктів</span><nav class="nav" aria-label="Навігація проєктом"><a href="#passport">Паспорт</a>'+(editor?'<a href="#code">Код</a>':'')+(refs?'<a href="#sources">Джерела</a>':'')+'</nav></div></header><main class="wrap" id="main"><section class="hero" aria-labelledby="project-title"><div><p class="kicker">Учнівський вебпроєкт</p><h1 id="project-title">'+html(title)+'</h1>'+(author?'<p class="author">Авторство: '+html(author)+'</p>':'')+(a.description?'<p class="prose">'+html(a.description)+'</p>':'')+'<div class="row"><span class="badge">'+html(lang)+'</span>'+(theme?'<span class="badge">'+html(theme)+'</span>':'')+'</div>'+(editor?'<p><a class="btn primary" href="#code">До програм ↓</a></p>':'')+'</div><img src="'+cover[0]+'" alt="'+html(clean(a.coverAlt,220)||'Обкладинка проєкту «'+title+'»')+'"></section><section class="paper" id="passport"><h2>Паспорт проєкту</h2>'+pass+'</section>'+editor+refs+'</main><footer class="site-foot"><div class="wrap"><a href="#main">↑ На початок</a> · Навчальний вебпроєкт</div></footer></body></html>\n';
+ const index='<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+html(title)+'</title><link rel="stylesheet" href="project.css">'+((editor||ratings)?'<script type="module" src="project-page.mjs"></script>':'')+'</head><body data-palette="'+p+'"><a class="skip" href="#main">До змісту</a><header class="site-head"><div class="wrap"><span class="brand"><span class="logo" aria-hidden="true">Py</span>Портфоліо учнівських проєктів</span><nav class="nav" aria-label="Навігація проєктом"><a href="#passport">Паспорт</a>'+(editor?'<a href="#code">Код</a>':'')+(refs?'<a href="#sources">Джерела</a>':'')+''+(ratings?'<a href="#ratings">Відгуки</a>':'')+'</nav></div></header><main class="wrap" id="main"><section class="hero" aria-labelledby="project-title"><div><p class="kicker">Учнівський вебпроєкт</p><h1 id="project-title">'+html(title)+'</h1>'+(author?'<p class="author">Авторство: '+html(author)+'</p>':'')+(a.description?'<p class="prose">'+html(a.description)+'</p>':'')+'<div class="row"><span class="badge">'+html(lang)+'</span>'+(theme?'<span class="badge">'+html(theme)+'</span>':'')+'</div>'+(editor?'<p><a class="btn primary" href="#code">До програм ↓</a></p>':'')+'</div><img src="'+cover[0]+'" alt="'+html(clean(a.coverAlt,220)||'Обкладинка проєкту «'+title+'»')+'"></section><section class="paper passport" id="passport"><div class="passport-head"><div><p class="kicker">01 · Відомості</p><h2>Паспорт проєкту</h2></div><span class="stamp" aria-hidden="true">ID / PY</span></div>'+pass+'</section>'+editor+refs+ratings+'</main><footer class="site-foot"><div class="wrap"><a href="#main">↑ На початок</a> · Навчальний вебпроєкт</div></footer></body></html>\n';
  const m=new Map([['index.html',index],['project.css',CSS],['project-page.mjs',RUNTIME],['project.json',JSON.stringify({title,programs},null,2)+'\n'],['README.md',readme(title)],['.nojekyll',''],cover]);
  for(const x of programs)if(x.hasCode)m.set('programs/'+x.filename,x.code);
  return m;

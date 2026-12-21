@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=review"><script type="module" src="builder.mjs?v=file-picker-1"></script></head>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=showcase-2"><script type="module" src="builder.mjs?v=showcase-2"></script></head>
 <body><a class="skip" href="#workspace">До конструктора</a>
 <header class="top"><div class="wrap top-inner"><a href="../">‹ Python 2</a><span>Майстерня учнівських робіт</span><a href="https://lusbul.github.io/pythonstart/">Python Start ↗</a></div></header>
 <main class="wrap"><section class="hero"><div><p class="eyebrow">Код · портфоліо · публікація</p><h1>Конструктор<br>Python-проєктів</h1><p class="intro">Зберіть кілька програм однієї тематики й перетворіть їх на вебсторінку з редактором коду.</p><div class="actions"><a class="button primary" href="#workspace">Почати свій проєкт ↓</a><a class="button" href="demo/">Готовий приклад</a></div><p class="muted fine">Без входу в GitHub. Публікуєте тільки ви.</p></div><img class="hero-art" src="constructor-cover.webp" width="900" height="600" alt="Файли Python з репозиторію GitHub перетворюються на одну вебсторінку з редактором коду"></section>
@@ -9,6 +9,19 @@
  </nav><div class="draft actions"><button type="button" id="save">Зберегти чернетку</button><button type="button" id="restore">Відновити</button><span id="draft-status" role="status" class="muted fine"></span></div></div>
  <form id="project-form" novalidate>
   <section class="card step" data-panel="0"><p class="eyebrow">Крок 1 із 4</p><h2 tabindex="-1">Паспорт проєкту</h2><p class="muted">Достатньо одного-двох речень у кожному описі. Для публікації використайте ім’я або псевдонім, без адреси, телефону чи інших особистих даних.</p>
+   <section class="upload-cover" aria-labelledby="cover-title"><div class="cover-grid">
+    <div><h3 id="cover-title">Обкладинка</h3>
+    <label for="cover-file">Завантажте картинку для вашого проєкту</label>
+    <input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="cover-hint cover-status">
+    <p id="cover-hint" class="muted fine">PNG, JPG або WebP до 8 МБ. Якщо не додасте картинку, конструктор створить обкладинку.</p>
+    <p id="cover-status" aria-atomic="true" role="status" class="muted"></p>
+    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button>
+    <details class="help"><summary>Опис зображення й кольори</summary>
+      <label>Короткий опис зображення<input name="coverAlt" maxlength="160" placeholder="Що зображено?"></label>
+      <label>Палітра<select name="palette"><option value="mint">М’ятна</option><option value="blue">Блакитна</option><option value="berry">Ягідна</option></select></label>
+    </details></div>
+    <img id="cover-preview" src="constructor-cover.webp" alt="Попередній перегляд обкладинки" width="600" height="400">
+   </div></section>
    <div class="grid two">
     <label>Ім’я або псевдонім *<input name="author" required maxlength="80" placeholder="Наприклад, Марта або M-Draw" autocomplete="off"></label>
     <label>Назва проєкту *<input name="title" required maxlength="120" placeholder="Наприклад, «Геометрія сніжинок»"></label>
@@ -46,14 +59,6 @@
    <div class="page-nav"><button type="button" data-prev>← Теорія і джерела</button><button type="button" class="primary" data-next>Далі: перегляд →</button></div>
   </section>
   <section class="card step" data-panel="3" hidden><p class="eyebrow">Крок 4 із 4</p><h2 tabindex="-1">Перегляд сторінки</h2>
-   <details class="help" id="cover-settings"><summary>Налаштувати обкладинку</summary>
-   <div class="cover-grid">
-    <div><label>Палітра<select name="palette"><option value="mint">М’ятна</option><option value="blue">Блакитна</option><option value="berry">Ягідна</option></select></label>
-    <label>Власне зображення<input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp"></label>
-    <label>Короткий опис зображення<input name="coverAlt" maxlength="160" placeholder="Що зображено?"></label>
-    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button></div>
-    <img id="cover-preview" alt="Попередній перегляд обкладинки" width="600" height="400">
-   </div></details>
    <div class="actions final-actions"><button type="button" class="primary" id="preview">Переглянути сторінку</button></div>
    <p id="export-status" role="status" class="muted"></p>
    <section id="preview-area" hidden aria-label="Перегляд готової сторінки">
