@@ -18,7 +18,7 @@ function replaceRequired(text,needle,value){
  if(!text.includes(needle))throw Error('Структура шаблону перегляду змінилася.');
  return text.replace(needle,()=>value);
 }
-export async function renderPreview(entries){
+export async function renderStandalone(entries, {runtimeSources,preview=false}={}){
  let page=read(entries.get('index.html'));
  const CSS=read(entries.get('project.css'));
  const cover=[...entries].find(([k])=>/(?:^|\/)cover\.(svg|png|webp|jpe?g|gif)$/.test(k));
@@ -26,7 +26,7 @@ export async function renderPreview(entries){
  page=page.replace('<link rel="stylesheet" href="project.css">','<style>'+CSS+'</style>');
  const stamp='<script type="module" src="project-page.mjs"></script>';
  if(!page.includes(stamp))return page;
- const [source,engine,turtle]=await load();
+ const [source,engine,turtle]=runtimeSources??await load();
  let editor=replaceRequired(source,"const base=new URL('./',import.meta.url);","const base=null;");
  const a=editor.indexOf('const load=()=>'),b=editor.indexOf('const limit=',a);
  if(a<0||b<0)throw Error('Не вдалося підготувати локальну копію редактора.');
@@ -35,9 +35,12 @@ export async function renderPreview(entries){
  let code=read(entries.get('project-page.mjs'));
  code=replaceRequired(code,"import('./runtime/editor.mjs')","import(__editorURL)");
  code=replaceRequired(code,"const res=await fetch('./project.json',{credentials:'same-origin'});","const res={ok:true,json:async()=>__snapshot};");
+ if(preview)code=code.replace("if(ratings&&ratings.dataset.project", "if(false&&ratings&&ratings.dataset.project");
  const downloads=Object.fromEntries([...entries].filter(([f])=>f.startsWith('programs/')&&f.endsWith('.py')).map(([f,v])=>[f,read(v)]));
  const boot='const __snapshot='+literal(data)+';\nconst __downloads='+literal(downloads)+';\nconst __editorURL=URL.createObjectURL(new Blob(['+literal(editor)+'],{type:"text/javascript"}));\n'+
  'for(const a of document.querySelectorAll("a[download]")){try{const path=decodeURIComponent(a.getAttribute("href"));if(Object.hasOwn(__downloads,path))a.href=URL.createObjectURL(new Blob([__downloads[path]],{type:"text/x-python;charset=utf-8"}));}catch{}}\n'+code;
- const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; frame-src about: blob: data:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'\">";
+ const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; frame-src about: blob: data:; connect-src https://cdn.jsdelivr.net https://python-project-ratings.lus0561.chatgpt.site; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'\">";
  return page.replace('<meta charset="utf-8">','<meta charset="utf-8">'+csp).replace(stamp,()=>'<script type="module">'+boot.replace(/<\/script/giu,'<\\/script')+'</script>');
 }
+
+export const renderPreview=entries=>renderStandalone(entries,{preview:true});

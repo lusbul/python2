@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=showcase-2"><script type="module" src="builder.mjs?v=showcase-2"></script></head>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Конструктор учнівських Python-проєктів: паспорт, теорія, код, обкладинка й ZIP для GitHub Pages."><title>Конструктор Python-проєктів</title><link rel="stylesheet" href="builder.css?v=single-20261223"><script type="module" src="builder.mjs?v=single-20261223"></script></head>
 <body><a class="skip" href="#workspace">До конструктора</a>
 <header class="top"><div class="wrap top-inner"><a href="../">‹ Python 2</a><span>Майстерня учнівських робіт</span><a href="https://lusbul.github.io/pythonstart/">Python Start ↗</a></div></header>
 <main class="wrap"><section class="hero"><div><p class="eyebrow">Код · портфоліо · публікація</p><h1>Конструктор<br>Python-проєктів</h1><p class="intro">Зберіть кілька програм однієї тематики й перетворіть їх на вебсторінку з редактором коду.</p><div class="actions"><a class="button primary" href="#workspace">Почати свій проєкт ↓</a><a class="button" href="demo/">Готовий приклад</a></div><p class="muted fine">Без входу в GitHub. Публікуєте тільки ви.</p></div><img class="hero-art" src="constructor-cover.webp" width="900" height="600" alt="Файли Python з репозиторію GitHub перетворюються на одну вебсторінку з редактором коду"></section>
@@ -13,14 +13,14 @@
     <div><h3 id="cover-title">Обкладинка</h3>
     <label for="cover-file">Завантажте картинку для вашого проєкту</label>
     <input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="cover-hint cover-status">
-    <p id="cover-hint" class="muted fine">PNG, JPG або WebP до 8 МБ. Якщо не додасте картинку, конструктор створить обкладинку.</p>
+    <p id="cover-hint" class="muted fine">PNG, JPG або WebP до 8 МБ. Оберіть тематичне зображення. Воно стане обкладинкою саме вашого проєкту; без картинки сторінка залишиться текстовою.</p>
     <p id="cover-status" aria-atomic="true" role="status" class="muted"></p>
-    <button type="button" id="remove-cover" hidden>Повернути автоматичну обкладинку</button>
+    <button type="button" id="remove-cover" hidden>Прибрати обкладинку</button>
     <details class="help"><summary>Опис зображення й кольори</summary>
       <label>Короткий опис зображення<input name="coverAlt" maxlength="160" placeholder="Що зображено?"></label>
       <label>Палітра<select name="palette"><option value="mint">М’ятна</option><option value="blue">Блакитна</option><option value="berry">Ягідна</option></select></label>
     </details></div>
-    <img id="cover-preview" src="constructor-cover.webp" alt="Попередній перегляд обкладинки" width="600" height="400">
+    <div><img id="cover-preview" hidden alt="Попередній перегляд обкладинки" width="600" height="400"><div id="cover-placeholder" style="display:grid;place-items:center;min-height:170px;border:1px dashed #a9b7c9;border-radius:12px;color:#526579;text-align:center;padding:1rem">Тут буде ваше зображення</div></div>
    </div></section>
    <div class="grid two">
     <label>Ім’я або псевдонім *<input name="author" required maxlength="80" placeholder="Наприклад, Марта або M-Draw" autocomplete="off"></label>
@@ -65,9 +65,9 @@
     <iframe title="Попередній перегляд сайту учнівського проєкту" id="page-preview" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
    </section>
    <div id="zip-actions" hidden>
-    <p>Підтвердьте сторінку й завантажте ZIP. Розпакуйте його та додайте файли у свій репозиторій GitHub.</p>
-    <button type="button" id="download-zip" class="primary">Підтвердити й завантажити ZIP</button>
-    <details class="help"><summary>Як опублікувати на GitHub Pages</summary><p>У ZIP потрапляє код, доданий у кроці «Програми».</p><ol><li>Завантажте в корінь власного репозиторію вміст архіву, не сам ZIP.</li><li>У <strong>Settings → Pages</strong> виберіть <strong>Deploy from a branch</strong>, гілку з файлами (зазвичай <strong>main</strong>) і <strong>/(root)</strong>.</li><li>Відкрийте адресу, яка з’явиться в Settings → Pages.</li></ol><p>Перед публікацією перевірте, що в коді немає особистих даних і паролів.</p></details>
+    <p>Готова сторінка міститься в одному файлі index.html: обкладинка, стиль, код і редактор уже всередині.</p>
+    <div class="actions"><button type="button" id="download-index" class="primary">Підтвердити й завантажити index.html</button><button type="button" id="download-zip">ZIP (за бажанням)</button></div>
+    <details class="help"><summary>Як опублікувати на GitHub Pages</summary><p>Файл index.html містить увесь проєкт. Якщо обрали ZIP, спочатку розпакуйте його.</p><ol><li>Завантажте index.html в корінь власного репозиторію GitHub.</li><li>У <strong>Settings → Pages</strong> виберіть <strong>Deploy from a branch</strong>, гілку з файлами (зазвичай <strong>main</strong>) і <strong>/(root)</strong>.</li><li>Відкрийте адресу, яка з’явиться в Settings → Pages.</li></ol><p>Перед публікацією перевірте, що в коді немає особистих даних і паролів.</p></details>
    </div>
    <div class="page-nav"><button type="button" data-prev>← Програми</button></div>
   </section>
